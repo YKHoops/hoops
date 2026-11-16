@@ -1,3 +1,9 @@
+# Weekly publication checkpoint · November 16, 2026
+
+Data-only refresh of the approved published interface: 197 NBA games / 471 players through November 15; 250 roster players on ten verified teams; 20 completed current-season matches reconciled to official standings. Four ranking sources refreshed with source-specific dates and horizons. 36 Python / 21 JavaScript checks pass; desktop/mobile checks pass; repeat build changes zero files. See `REPAIR_NOTES.md` for source failures, retained November 9 lineup inputs and remaining coverage gaps. Unpublished refinement/trade-analysis work remains separate; no new feature milestone is claimed by this refresh.
+
+---
+
 # Weekly refresh · November 9, 2026
 
 - **NBA:** 146 completed regular-season games / 461 players through November 8, America/New_York, up from 92 / 442. Refreshed November 1–7 and November 8 with correction overlap and bounded requests. All collected player points reconcile to official game scores.
