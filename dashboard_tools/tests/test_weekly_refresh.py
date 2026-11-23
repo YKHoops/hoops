@@ -55,4 +55,23 @@ class WeeklyRefreshTests(unittest.TestCase):
   current=self.d['authenticated_evidence']['results']['2026-27'];day=datetime.fromisoformat(current['captured_at']).astimezone(ZoneInfo('America/New_York')).date()
   for m in self.d['authenticated_evidence']['current_matchups']:
    start,end=period_bounds(m['date_label']);self.assertLessEqual(start,day);self.assertGreaterEqual(end,day);self.assertIsNone(m['winner'])
+ def test_official_standings_reconcile_including_completed_ties(self):
+  for season, table in self.d['authenticated_evidence']['standings'].items():
+   matches=self.d['authenticated_evidence']['results'][season]['matchups']
+   for row in table['rows']:
+    who=row['owner_real_name'];games=[m for m in matches if who in (m['away_owner'],m['home_owner'])]
+    scored=lambda m: (m['away_score'],m['home_score']) if m['away_owner']==who else (m['home_score'],m['away_score'])
+    scores=[scored(m) for m in games]
+    self.assertEqual(row['w'],sum(a>b for a,b in scores));self.assertEqual(row['l'],sum(a<b for a,b in scores));self.assertEqual(row['t'],sum(a==b for a,b in scores))
+    self.assertEqual(row['pts'],sum(a for a,b in scores));self.assertEqual(row['points_against'],sum(b for a,b in scores))
+ def test_transfer_ids_are_unique_and_every_source_row_is_accounted_for(self):
+  import csv
+  observations=self.d['recovered']['observations'];self.assertEqual(len(observations),len({r['id'] for r in observations}))
+  expected=set()
+  for p in (ROOT/'private/transaction_csv').glob('*.csv'):
+   with p.open(encoding='utf-8-sig') as f:
+    for line,r in enumerate(csv.DictReader(f),2):
+     if r.get('Player') and r.get('Date (EST)'):expected.add((p.name,line))
+  actual={(e['source'],e['row']) for r in observations for e in r['source_evidence']}
+  self.assertEqual(expected,actual)
 if __name__=='__main__':unittest.main()

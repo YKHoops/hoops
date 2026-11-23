@@ -1,3 +1,17 @@
+# Weekly refresh · November 23, 2026
+
+- **NBA:** 248 completed regular-season games / 474 players through November 22, America/New_York (previously 197 / 471). Refreshed November 15–21 and November 22 in bounded batches with correction overlap. Every final game's player points reconcile to official team scores; all 11 YK scoring inputs are present.
+- **League:** verified exact `noz9r7uxmphcb74p`, 2026–27, unchanged ten team IDs/names, scoring and roster rules. All 249 unique roster players join Fantrax IDs. Five completed weeks / 25 current-season matchups (345 including saved seasons) reconcile to official W/L/T and points for/against, including the 1,522–1,522 Week 5 tie. Week 6 remains in progress.
+- **Transfers:** two new executed rows, Josh Hart from Ball Don't Lie to The Unction and Davion Mitchell in reverse, processed November 17 at 18:30 New York. All prior rows are retained. Current-season rows: 33; canonical deduplicated transfers: 392. Confirmed canonical trade events remain 146: processing-time grouping does not certify a negotiated date or complete package, and no pick outcome is inferred.
+- **Rankings:** promoted November 23 Smart Draft Board points (25), Hashtag custom-category ROS (30), and its separate derived YK ROS model (30). Hashtag dynasty, NBC, RotoWire and 9cat rows are unchanged; their prior dates remain. Dizzle/Yahoo blockers and the incompatible Fantrax full-season endpoint were not rediscovered. Last successful and dated manual sources remain intact; capture time is not publication freshness.
+- **Validation:** 38 Python + 21 JavaScript checks pass, including unchanged October 21 fixtures and added source-reconciled standings/tie and transfer-row accounting checks. Repeat staged rebuild changes zero public files. Desktop stats filters/standings and mobile My Team bubbles/details pass without overflow or console errors. Source compatibility, missing values, unique roster totals and proportional bubble areas are checked. Approved HTML/CSS/JavaScript are unchanged.
+- **Retained gaps:** lineup input captures remain November 9; no refreshed injuries/schedules/plans are claimed. Existing dated owner mappings are retained. Complete claims/drop history, uncertain trade grouping, original pick outcomes and uncertified historical grading inputs remain unresolved.
+- **Isolation:** based on published `e57d4ff` in a linked release worktree. The original dirty `yk_github` checkout and pending local UI/trade/history work remain untouched and unpublished. Only reviewed data, refresh checks and coverage notes enter this release; raw authenticated evidence and credentials stay private.
+
+Private run/receipt: `yk_working_copy/private/weekly_runs/2026-11-23/`. Next NBA refresh overlaps November 22 and runs through the previous New York day, at most seven dates per batch. Integrate the latest remote release before publishing pending feature work; do not reset or pull over the original dirty checkout.
+
+---
+
 # Weekly refresh · November 16, 2026
 
 - **NBA:** 197 completed regular-season games / 471 players through November 15, America/New_York (previous release: 146 / 461 through November 8). Bounded batches November 8–14 and November 15 include correction overlap with the published cutoff. Every collected game's player points reconcile to official team totals; all 11 YK scoring inputs are present.

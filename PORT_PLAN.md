@@ -1,3 +1,9 @@
+# Weekly publication checkpoint · November 23, 2026
+
+Approved-interface data refresh: 248 NBA games / 474 players through November 22; 249 roster players; five completed weeks / 25 current matchups; two new executed transfers; three updated ranking imports. 38 Python / 21 JavaScript checks pass, including ties and transfer accounting; repeat rebuild changes zero files; desktop/mobile checks pass. See `REPAIR_NOTES.md` for retained source/lineup gaps. Pending local refinements and trade-analysis/history features remain unpublished; this refresh claims no feature milestone.
+
+---
+
 # Weekly publication checkpoint · November 16, 2026
 
 Data-only refresh of the approved published interface: 197 NBA games / 471 players through November 15; 250 roster players on ten verified teams; 20 completed current-season matches reconciled to official standings. Four ranking sources refreshed with source-specific dates and horizons. 36 Python / 21 JavaScript checks pass; desktop/mobile checks pass; repeat build changes zero files. See `REPAIR_NOTES.md` for source failures, retained November 9 lineup inputs and remaining coverage gaps. Unpublished refinement/trade-analysis work remains separate; no new feature milestone is claimed by this refresh.
