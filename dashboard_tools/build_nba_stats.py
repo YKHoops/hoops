@@ -12,6 +12,20 @@ def fantasy(stats):
     return round(sum(stats[k]*v for k,v in WEIGHTS.items()),4) if all(isinstance(stats.get(k),(int,float)) for k in WEIGHTS) else None
 def percentages(s):
     return {k:round(100*s[m]/s[a],4) if s.get(a) and s.get(m) is not None else None for k,m,a in [('fg_pct','fgm','fga'),('fg3_pct','fg3m','fg3a'),('ft_pct','ftm','fta')]}
+def reviewed_exclusion(d, team, block, athlete):
+    """A reviewed official-box exclusion, never a general missing-minutes fallback."""
+    for rule in json.loads((Path(__file__).parent/'manifests/nba_row_exclusions.json').read_text()):
+        if str(d['header']['id']) != rule['game_id'] or team['team']['abbreviation'] != rule['team'] or athlete['athlete']['id'] != rule['source_player_id']:
+            continue
+        if athlete['athlete']['displayName'] != rule['player_name'] or block['labels'] != rule['labels'] or any(athlete.get(k) != v for k,v in rule['expected'].items()):
+            raise ValueError('Reviewed NBA placeholder changed; review official evidence again')
+        participants=sorted(a['athlete']['displayName'] for t in d['boxscore']['players'] for a in t['statistics'][0]['athletes'] if a.get('stats') and not a.get('didNotPlay') and a['athlete']['id'] != rule['source_player_id'])
+        points={t['team']['abbreviation']:float(t['score']) for t in d['header']['competitions'][0]['competitors']}
+        if participants != rule['participants'] or points != rule['team_points']:
+            raise ValueError('Reviewed NBA game context changed')
+        return True
+    return False
+
 def from_game(d):
     if not d['header']['competitions'][0]['status']['type']['completed']:return []
     rows=[]
@@ -20,6 +34,7 @@ def from_game(d):
         for a in block['athletes']:
             if a.get('didNotPlay') or not a.get('stats'):continue
             v=dict(zip(labels,a['stats'])); t={}
+            if reviewed_exclusion(d,team,block,a):continue
             # ESPN occasionally marks a coach-decision nonparticipant didNotPlay=false.
             # Require all three independent signals; unknown minutes for any other row still fails.
             if v.get('MIN')=='--' and a.get('active') is False and a.get('reason')=="COACH'S DECISION" and all(v.get(k)=='0' for k in ['PTS','REB','AST','STL','BLK','TO']) and all(v.get(k)=='0-0' for k in ['FG','3PT','FT']):continue
@@ -55,6 +70,8 @@ def build():
         gid=str(header['id']); date=datetime.fromisoformat(header['competitions'][0]['date'].replace('Z','+00:00')).astimezone(ZoneInfo('America/New_York')).date().isoformat()
         game_ids[season].add(gid)
         snapshots[gid]={'url':'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+gid,'date':date,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+        corrections=[r for r in json.loads((Path(__file__).parent/'manifests/nba_row_exclusions.json').read_text()) if r['game_id']==gid]
+        if corrections:snapshots[gid]['reviewed_row_exclusions']=corrections
         for r in from_game(d):
             sid=r['source_player_id']; pid=identity.resolve(r['player_name'],'espn:'+sid)
             if pid not in totals[season]: totals[season][pid]={**r,'player_id':pid,'gp':0,'totals':{k:0 for k in FIELDS},'game_ids':[],'game_stats':[],'teams':set()}

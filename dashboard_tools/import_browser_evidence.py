@@ -15,6 +15,20 @@ def number(x):return None if x.strip() in ('','-') else float(x.replace(',','').
 def player_id(row,identity):
     match=re.search(r'/hs([a-z0-9]+)_',row.get('image') or '')
     return 'nba:'+match[1] if match else identity.resolve(row['name'])
+def reconcile_standings(rows, completed, current):
+    """W/L/T uses finals; official points may also include the active period."""
+    def games_for(row, games):
+        return [m for m in games if row['owner_real_name'] in (m['away_owner'],m['home_owner'])]
+    def scores(row, games):
+        return [(m['away_score'],m['home_score']) if m['away_owner']==row['owner_real_name'] else (m['home_score'],m['away_score']) for m in games_for(row,games)]
+    for row in rows:
+        pairs=scores(row,completed)
+        if (row['w'],row['l'],row['t']) != (sum(a>b for a,b in pairs),sum(a<b for a,b in pairs),sum(a==b for a,b in pairs)):
+            raise ValueError('Completed W/L/T reconciliation failed: '+row['team_name'])
+    for basis,games in [('completed_periods',completed),('completed_plus_in_progress',completed+current)]:
+        if all((row['pts'],row['points_against']) == (sum(a for a,b in scores(row,games)),sum(b for a,b in scores(row,games))) for row in rows):return basis
+    raise ValueError('Official points do not reconcile to completed or current results')
+
 def period_bounds(label):
     match=re.fullmatch(r'\((\w{3} \w{3} \d{1,2}, \d{4}) - (\w{3} \w{3} \d{1,2}, \d{4})\)',label or '')
     if not match:raise ValueError('Unrecognized period dates')
@@ -93,14 +107,12 @@ def build():
         for i,r in enumerate(table):
             c=[x['text'] for x in r];offset=1 if season in ('2022-23','2023-24') else 0 # Verified WW column precedes FPtsF in these two seasons.
             rows.append({'season':season,'owner_real_name':owner(names[2*i+1]),'team_name':names[2*i+1],'rank':int(names[2*i]),'w':number(c[0]),'l':number(c[1]),'t':number(c[2]),'win_pct':number(c[3]),'pts':number(c[5+offset]),'points_against':number(c[6+offset]),'status':'in_progress' if season=='2026-27' else 'completed_regular_season'})
+        points_basis='completed_periods'
         if season in results:
-            for r in rows:
-                games=[m for m in results[season]['matchups'] if r['owner_real_name'] in (m['away_owner'],m['home_owner'])]
-                pts=sum(m['away_score'] if m['away_owner']==r['owner_real_name'] else m['home_score'] for m in games)
-                against=sum(m['home_score'] if m['away_owner']==r['owner_real_name'] else m['away_score'] for m in games)
-                wins=sum(m['winner']==r['owner_real_name'] for m in games)
-                if pts!=r['pts'] or against!=r['points_against'] or wins!=r['w'] or len(games)!=r['w']+r['l']+r['t']:raise ValueError('Weekly/YTD reconciliation failed: '+season+' '+r['team_name'])
-        standings[season]={'rows':rows,'captured_at':raw['captured_at'],'source':raw['url']}
+            complete=results[season]['matchups']
+            current=live if season=='2026-27' else []
+            points_basis=reconcile_standings(rows,complete,current)
+        standings[season]={'rows':rows,'captured_at':raw['captured_at'],'source':raw['url'],'points_basis':points_basis}
         if season=='2026-27' and season not in results:
             for b in blocks:
                 if b['tag']=='TABLE':

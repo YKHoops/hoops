@@ -62,8 +62,13 @@ class WeeklyRefreshTests(unittest.TestCase):
     who=row['owner_real_name'];games=[m for m in matches if who in (m['away_owner'],m['home_owner'])]
     scored=lambda m: (m['away_score'],m['home_score']) if m['away_owner']==who else (m['home_score'],m['away_score'])
     scores=[scored(m) for m in games]
+    point_games=games
+    if table.get('points_basis')=='completed_plus_in_progress':
+     self.assertEqual(season,'2026-27')
+     point_games=games+[m for m in self.d['authenticated_evidence']['current_matchups'] if who in (m['away_owner'],m['home_owner'])]
+    point_scores=[scored(m) for m in point_games]
     self.assertEqual(row['w'],sum(a>b for a,b in scores));self.assertEqual(row['l'],sum(a<b for a,b in scores));self.assertEqual(row['t'],sum(a==b for a,b in scores))
-    self.assertEqual(row['pts'],sum(a for a,b in scores));self.assertEqual(row['points_against'],sum(b for a,b in scores))
+    self.assertEqual(row['pts'],sum(a for a,b in point_scores));self.assertEqual(row['points_against'],sum(b for a,b in point_scores))
  def test_transfer_ids_are_unique_and_every_source_row_is_accounted_for(self):
   import csv
   observations=self.d['recovered']['observations'];self.assertEqual(len(observations),len({r['id'] for r in observations}))
